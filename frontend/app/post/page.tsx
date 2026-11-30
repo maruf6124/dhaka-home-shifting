@@ -126,6 +126,22 @@ function PostInner() {
       {error && <Alert>{error}</Alert>}
 
       {!editId && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm">
+          <span className="font-medium text-slate-700">
+            {locale === "en" ? "Want to post something else?" : "অন্য কিছু পোস্ট করতে চান?"}
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/goods/post" className="rounded-xl bg-amber-100 px-3 py-1.5 font-semibold text-amber-950 hover:bg-amber-200">
+              {locale === "en" ? "Sell / Donate Goods" : "জিনিস বিক্রি / ডোনেট"}
+            </Link>
+            <Link href="/shifting/post" className="rounded-xl bg-blue-100 px-3 py-1.5 font-semibold text-blue-950 hover:bg-blue-200">
+              {locale === "en" ? "Truck / Pickup" : "ট্রাক / পিকআপ"}
+            </Link>
+          </div>
+        </div>
+      )}
+
+      {!editId && (
         <fieldset className="grid grid-cols-2 gap-3">
           <legend className="mb-2 text-sm font-semibold">{t("kind")}</legend>
           {(["entire_flat", "sublet"] as const).map((k) => (

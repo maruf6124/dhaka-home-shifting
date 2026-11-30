@@ -2,7 +2,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.deps import is_admin
-from app.models import ListingImage, RentListing, Review, User
+from app.models import CleaningListing, GoodsListing, ListingImage, RentListing, Review, ShiftingListing, User
 from app.schemas import RoleOut, UserOut
 from app.services.wallet import balance
 
@@ -78,3 +78,112 @@ def rent_out(listing: RentListing, images: list[str], show_private: bool, lang: 
             "longitude": listing.longitude,
         }
     return data
+
+
+def shifting_out(listing: ShiftingListing, images: list[str], show_private: bool, lang: str = "bn",
+                 owner_rating: dict | None = None, unlocked: bool = False, is_owner: bool = False) -> dict:
+    """Private fields (contact_phone) stay hidden until unlocked."""
+    area = listing.area
+    driver_verified = any(r.role == "driver" and r.kyc_status == "verified" for r in listing.owner.roles)
+    data = {
+        "id": listing.id,
+        "area": {"id": area.id, "name": area.name_en if lang == "en" else area.name_bn,
+                 "name_bn": area.name_bn, "name_en": area.name_en},
+        "title": listing.title,
+        "description": listing.description,
+        "vehicle_type": listing.vehicle_type,
+        "capacity_ton": listing.capacity_ton,
+        "vehicle_reg_no": listing.vehicle_reg_no,
+        "base_fare": listing.base_fare,
+        "per_km_rate": listing.per_km_rate,
+        "service_areas": listing.service_areas or [],
+        "helper_available": listing.helper_available,
+        "helper_count": listing.helper_count,
+        "images": images,
+        "status": listing.status,
+        "expires_at": listing.expires_at.isoformat(),
+        "created_at": listing.created_at.isoformat(),
+        "owner": {"id": listing.owner.id, "name": listing.owner.name, "verified": driver_verified, "rating": owner_rating},
+        "unlocked": unlocked,
+        "is_owner": is_owner,
+        "private": None,
+    }
+    if show_private:
+        data["private"] = {
+            "contact_phone": listing.contact_phone,
+        }
+    return data
+
+
+def cleaning_out(listing: CleaningListing, images: list[str], show_private: bool, lang: str = "bn",
+                 owner_rating: dict | None = None, unlocked: bool = False, is_owner: bool = False) -> dict:
+    """Private fields (contact_phone) stay hidden until unlocked."""
+    area = listing.area
+    cleaner_verified = any(r.role == "cleaner" and r.kyc_status == "verified" for r in listing.owner.roles)
+    data = {
+        "id": listing.id,
+        "area": {"id": area.id, "name": area.name_en if lang == "en" else area.name_bn,
+                 "name_bn": area.name_bn, "name_en": area.name_en},
+        "title": listing.title,
+        "description": listing.description,
+        "service_type": listing.service_type,
+        "base_price": listing.base_price,
+        "per_sqft_rate": listing.per_sqft_rate,
+        "team_size": listing.team_size,
+        "equipment_included": listing.equipment_included,
+        "service_areas": listing.service_areas or [],
+        "images": images,
+        "status": listing.status,
+        "expires_at": listing.expires_at.isoformat(),
+        "created_at": listing.created_at.isoformat(),
+        "owner": {"id": listing.owner.id, "name": listing.owner.name, "verified": cleaner_verified, "rating": owner_rating},
+        "unlocked": unlocked,
+        "is_owner": is_owner,
+        "private": None,
+    }
+    if show_private:
+        data["private"] = {
+            "contact_phone": listing.contact_phone,
+        }
+    return data
+
+
+def goods_out(listing: GoodsListing, images: list[str], show_private: bool, lang: str = "bn",
+              owner_rating: dict | None = None, unlocked: bool = False, is_owner: bool = False) -> dict:
+    area = listing.area
+    data = {
+        "id": listing.id,
+        "type": listing.type,
+        "category": listing.category,
+        "condition": listing.condition,
+        "area": {"id": area.id, "name": area.name_en if lang == "en" else area.name_bn,
+                 "name_bn": area.name_bn, "name_en": area.name_en},
+        "title": listing.title,
+        "description": listing.description,
+        "price": 0 if listing.type == "donate" else listing.price,
+        "images": images,
+        "status": listing.status,
+        "expires_at": listing.expires_at.isoformat(),
+        "created_at": listing.created_at.isoformat(),
+        "owner": {"id": listing.owner.id, "name": listing.owner.name, "verified": True, "rating": owner_rating},
+        "unlocked": unlocked,
+        "is_owner": is_owner,
+        "private": None,
+    }
+    if show_private:
+        data["private"] = {
+            "pickup_address": listing.pickup_address,
+            "contact_phone": listing.contact_phone,
+        }
+    return data
+
+
+def listing_out(listing_type: str, listing, images: list[str], show_private: bool, lang: str = "bn",
+                owner_rating: dict | None = None, unlocked: bool = False, is_owner: bool = False) -> dict:
+    if listing_type == "shifting":
+        return shifting_out(listing, images, show_private, lang, owner_rating, unlocked, is_owner)
+    if listing_type == "cleaning":
+        return cleaning_out(listing, images, show_private, lang, owner_rating, unlocked, is_owner)
+    if listing_type == "goods":
+        return goods_out(listing, images, show_private, lang, owner_rating, unlocked, is_owner)
+    return rent_out(listing, images, show_private, lang, owner_rating, unlocked, is_owner)

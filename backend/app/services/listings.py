@@ -1,13 +1,22 @@
-"""Lookup across listing types. MVP has 'rent'; truck, goods and cleaning
-plug in here later with the same unlock / report / review engine."""
+"""Lookup across listing types."""
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import utcnow
 from app.core.errors import AppError
-from app.models import RentListing
+from app.models import CleaningListing, GoodsListing, RentListing, ShiftingListing
 
-LISTING_MODELS = {"rent": RentListing}
-LINKS = {"rent": "/rent/{id}"}
+LISTING_MODELS = {
+    "rent": RentListing,
+    "shifting": ShiftingListing,
+    "cleaning": CleaningListing,
+    "goods": GoodsListing,
+}
+LINKS = {
+    "rent": "/rent/{id}",
+    "shifting": "/shifting/{id}",
+    "cleaning": "/cleaning/{id}",
+    "goods": "/goods/{id}",
+}
 
 
 async def get_listing(db: AsyncSession, listing_type: str, listing_id: int):

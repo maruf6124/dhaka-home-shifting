@@ -10,7 +10,7 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import get_settings
 from app.core.errors import AppError, app_error_handler, message, pick_lang
 from app.core.ratelimit import limiter
-from app.routers import account, admin, auth, chat, internal, rent, trust, wallet
+from app.routers import account, admin, auth, chat, cleaning, goods, internal, rent, shifting, trust, wallet
 
 settings = get_settings()
 
@@ -52,7 +52,7 @@ async def validation_error(request: Request, exc: RequestValidationError):
     return JSONResponse(status_code=422, content={"detail": {"code": "invalid", "message": message("invalid", lang), "fields": fields}})
 
 
-for module in (auth, account, rent, trust, wallet, chat, admin, internal):
+for module in (auth, account, rent, shifting, cleaning, goods, trust, wallet, chat, admin, internal):
     app.include_router(module.router)
 
 # Public listing photos in local-storage mode (development only).

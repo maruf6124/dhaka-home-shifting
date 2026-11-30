@@ -38,9 +38,9 @@ export default function Header() {
 
   const nav = [
     { href: "/rent", label: t("rent") },
-    { href: "/coming-soon?s=shifting", label: t("shifting") },
-    { href: "/coming-soon?s=goods", label: t("goods") },
-    { href: "/coming-soon?s=cleaning", label: t("cleaning") },
+    { href: "/shifting", label: t("shifting") },
+    { href: "/goods", label: t("goods") },
+    { href: "/cleaning", label: t("cleaning") },
   ];
 
   return (
@@ -54,7 +54,7 @@ export default function Header() {
           <nav aria-label={t("services")} className="hidden flex-1 flex-wrap gap-1 lg:flex">
             {nav.map((n) => (
               <Link key={n.href} href={n.href}
-                className={`flex min-h-[44px] items-center px-3 text-[15px] ${pathname === n.href ? "font-bold text-teal-700 shadow-[inset_0_-3px_0_#0F766E]" : "text-slate-700 hover:text-teal-700"}`}>
+                className={`flex min-h-[44px] items-center px-3 text-[15px] ${pathname.startsWith(n.href) ? "font-bold text-teal-700 shadow-[inset_0_-3px_0_#0F766E]" : "text-slate-700 hover:text-teal-700"}`}>
                 {n.label}
               </Link>
             ))}

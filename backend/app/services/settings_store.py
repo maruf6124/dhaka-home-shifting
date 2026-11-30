@@ -11,7 +11,7 @@ DEFAULTS: dict = {
         {"key": "value", "diamonds": 60, "price": 200, "active": True},
         {"key": "provider", "diamonds": 150, "price": 400, "active": True},
     ],
-    "costs": {"rent": 1, "truck": 1, "sell": 1, "donate": 1, "cleaning": 1, "quote": 1},
+    "costs": {"rent": 1, "truck": 1, "sell": 1, "donate": 3, "cleaning": 1, "quote": 1},
     "welcome_bonus": 5,
     "free_bonus_max": 3,
     "free_bonus_cooldown_days": 30,

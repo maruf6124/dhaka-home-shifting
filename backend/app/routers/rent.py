@@ -155,6 +155,7 @@ async def update_rent(listing_id: int, data: RentUpdateIn, user: User = Depends(
     return {"status": "ok"}
 
 
+
 @router.post("/{listing_id}/status")
 async def set_status(listing_id: int, data: StatusIn, user: User = Depends(get_verified_user), db: AsyncSession = Depends(get_db)):
     listing = await _get(db, listing_id)

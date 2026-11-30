@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import type { GoodsListing } from "@/components/GoodsCard";
 import { BuildingIcon, Diamond, PlusIcon } from "@/components/icons";
 import { Alert, Badge, Empty, Spinner, btn, card } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
@@ -13,21 +14,32 @@ type MyListing = { id: number; type: string; title: string; rent: number; area_b
 type MyUnlock = { id: number; listing_id: number; title: string; room_id: number; refunded: boolean; refund_reason: string | null; created_at: string; link: string };
 type OwnerReport = { id: number; listing_id: number; title: string; reason: string; note: string | null; created_at: string };
 
-const statusTone: Record<string, "green" | "slate" | "amber" | "red"> = { active: "green", rented: "slate", expired: "amber", hidden: "red", removed: "red" };
+const statusTone: Record<string, "green" | "slate" | "amber" | "red"> = {
+  active: "green",
+  rented: "slate",
+  sold: "slate",
+  donated: "slate",
+  expired: "amber",
+  hidden: "red",
+  removed: "red",
+};
 
 export default function DashboardPage() {
   const t = useTranslations("dash");
   const tc = useTranslations("common");
   const locale = useLocale();
+  const isEn = locale === "en";
   const { user, reload } = useRequireUser();
   const [tab, setTab] = useState<"posts" | "unlocks" | "reports">("posts");
   const [posts, setPosts] = useState<MyListing[] | null>(null);
+  const [goodsPosts, setGoodsPosts] = useState<GoodsListing[]>([]);
   const [unlocks, setUnlocks] = useState<MyUnlock[]>([]);
   const [reports, setReports] = useState<OwnerReport[]>([]);
   const [msg, setMsg] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
 
   const load = useCallback(() => {
     api<MyListing[]>("/users/me/listings").then(setPosts).catch(() => setPosts([]));
+    api<GoodsListing[]>("/goods/mine").then(setGoodsPosts).catch(() => setGoodsPosts([]));
     api<MyUnlock[]>("/unlocks/mine").then(setUnlocks).catch(() => undefined);
     api<OwnerReport[]>("/reports/on-my-listings").then(setReports).catch(() => undefined);
   }, []);
@@ -48,6 +60,7 @@ export default function DashboardPage() {
   };
 
   const roles = user.roles.filter((r) => r.role !== "client");
+  const hasAnyPosts = posts.length > 0 || goodsPosts.length > 0;
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-5 px-4 py-6">
@@ -78,22 +91,31 @@ export default function DashboardPage() {
       </div>
 
       {tab === "posts" && (
-        posts.length === 0 ? (
-          <Empty title={t("noPosts")}><Link href="/post" className={btn.primary}><PlusIcon />{t("newPost")}</Link></Empty>
+        !hasAnyPosts ? (
+          <Empty title={t("noPosts")}>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Link href="/post" className={btn.primary}><PlusIcon />{t("newPost")}</Link>
+              <Link href="/goods/post" className={btn.outline}><PlusIcon />{isEn ? "Post Sell / Donate" : "বিক্রি / ডোনেট পোস্ট"}</Link>
+            </div>
+          </Empty>
         ) : (
-          <div className="flex flex-col gap-3">
-            <Link href="/post" className={`${btn.outline} self-start`}><PlusIcon />{t("newPost")}</Link>
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-wrap gap-2">
+              <Link href="/post" className={btn.outline}><PlusIcon />{t("newPost")}</Link>
+              <Link href="/goods/post" className={btn.outline}><PlusIcon />{isEn ? "Post Sell / Donate" : "বিক্রি / ডোনেট পোস্ট"}</Link>
+            </div>
+
             {posts.map((p) => {
               const status = p.expired && p.status === "active" ? "expired" : p.status;
               return (
-                <article key={p.id} className={`${card} flex flex-wrap items-center gap-4 p-4`}>
+                <article key={`rent-${p.id}`} className={`${card} flex flex-wrap items-center gap-4 p-4`}>
                   <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-xl bg-teal-700 text-teal-100">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     {p.image ? <img src={p.image} alt="" className="h-full w-full object-cover" /> : <BuildingIcon />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link href={`/rent/${p.id}`} className="font-bold hover:text-teal-700">{p.title}</Link>
-                    <p className="text-sm text-slate-600">{money(p.rent, locale)} · {locale === "en" ? p.area_en : p.area_bn} · {t("expires", { d: dateText(p.expires_at, locale) })}</p>
+                    <p className="text-sm text-slate-600">{money(p.rent, locale)} · {isEn ? p.area_en : p.area_bn} · {t("expires", { d: dateText(p.expires_at, locale) })}</p>
                   </div>
                   <Badge tone={statusTone[status] || "slate"}>{t(`status.${status}`)}</Badge>
                   <div className="flex gap-2">
@@ -105,6 +127,73 @@ export default function DashboardPage() {
                 </article>
               );
             })}
+
+            {goodsPosts.length > 0 && (
+              <div className="mt-2 flex flex-col gap-3">
+                <h2 className="text-lg font-bold text-slate-800">
+                  {isEn ? "Buy, Sell & Donate Posts" : "কেনাবেচা ও ডোনেট পোস্টসমূহ"}
+                </h2>
+                {goodsPosts.map((g) => {
+                  const isExpired = new Date(g.expires_at).getTime() < Date.now() && g.status === "active";
+                  const status = isExpired ? "expired" : g.status;
+                  const isDonate = g.type === "donate";
+                  const statusText =
+                    status === "sold"
+                      ? isEn ? "Sold" : "বিক্রিত"
+                      : status === "donated"
+                      ? isEn ? "Donated" : "ডোনেট সম্পন্ন"
+                      : t(`status.${status}`);
+
+                  return (
+                    <article key={`goods-${g.id}`} className={`${card} flex flex-wrap items-center gap-4 p-4`}>
+                      <span className="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-xl bg-amber-100 text-2xl">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {g.images[0] ? <img src={g.images[0]} alt="" className="h-full w-full object-cover" /> : (isDonate ? "🎁" : "🛋️")}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link href={`/goods/${g.id}`} className="font-bold hover:text-teal-700">{g.title}</Link>
+                          <Badge tone={isDonate ? "green" : "teal"}>{isDonate ? (isEn ? "Donate" : "ডোনেট") : (isEn ? "Sell" : "বিক্রি")}</Badge>
+                        </div>
+                        <p className="text-sm text-slate-600">
+                          {isDonate ? (isEn ? "Free" : "ফ্রি") : money(g.price, locale)} · {isEn ? g.area.name_en : g.area.name_bn} · {t("expires", { d: dateText(g.expires_at, locale) })}
+                        </p>
+                      </div>
+                      <Badge tone={statusTone[status] || "slate"}>{statusText}</Badge>
+                      <div className="flex flex-wrap gap-2">
+                        {status === "active" && (
+                          <button
+                            className={btn.outline}
+                            onClick={() =>
+                              act(
+                                () => api(`/goods/${g.id}/status`, { method: "PATCH", body: { status: isDonate ? "donated" : "sold" } }),
+                                t("updated")
+                              )
+                            }
+                          >
+                            {isDonate ? (isEn ? "Mark Donated" : "ডোনেট সম্পন্ন") : (isEn ? "Mark Sold" : "বিক্রি সম্পন্ন")}
+                          </button>
+                        )}
+                        {(status === "sold" || status === "donated") && (
+                          <button
+                            className={btn.ghost}
+                            onClick={() => act(() => api(`/goods/${g.id}/status`, { method: "PATCH", body: { status: "active" } }), t("updated"))}
+                          >
+                            {t("reactivate")}
+                          </button>
+                        )}
+                        {status === "expired" && (
+                          <button className={btn.outline} onClick={() => act(() => api(`/goods/${g.id}/renew`, { method: "POST" }), t("renewed"))}>
+                            {t("renew")}
+                          </button>
+                        )}
+                        <Link href={`/goods/post?edit=${g.id}`} className={btn.ghost}>{t("edit")}</Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )
       )}

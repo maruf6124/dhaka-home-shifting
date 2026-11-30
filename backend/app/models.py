@@ -143,6 +143,76 @@ class RentListing(TimestampMixin, Base):
     area: Mapped[Area] = relationship(lazy="joined")
     owner: Mapped[User] = relationship(lazy="joined")
 
+class ShiftingListing(TimestampMixin, Base):
+    __tablename__ = "shifting_listings"
+    __table_args__ = (Index("ix_shifting_status_area", "status", "area_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)  # verified driver
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"))
+    title: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(Text, default="")
+    vehicle_type: Mapped[str] = mapped_column(String(30))  # mini_pickup | covered_van | medium_truck | large_truck
+    capacity_ton: Mapped[float] = mapped_column(Float)
+    vehicle_reg_no: Mapped[str] = mapped_column(String(40))
+    base_fare: Mapped[int] = mapped_column(Integer)
+    per_km_rate: Mapped[int] = mapped_column(Integer, default=0)
+    service_areas: Mapped[list] = mapped_column(JSON, default=list)
+    helper_available: Mapped[bool] = mapped_column(Boolean, default=True)
+    helper_count: Mapped[int] = mapped_column(Integer, default=1)
+    contact_phone: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | busy | hidden | removed | deleted
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    area: Mapped[Area] = relationship(lazy="joined")
+    owner: Mapped[User] = relationship(lazy="joined")
+
+class CleaningListing(TimestampMixin, Base):
+    __tablename__ = "cleaning_listings"
+    __table_args__ = (Index("ix_cleaning_status_area", "status", "area_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)  # verified cleaner
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"))
+    title: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(Text, default="")
+    service_type: Mapped[str] = mapped_column(String(30))  # deep_clean | move_in_out | sofa_carpet | kitchen_bath | water_tank | office_clean
+    base_price: Mapped[int] = mapped_column(Integer)
+    per_sqft_rate: Mapped[int] = mapped_column(Integer, default=0)
+    team_size: Mapped[int] = mapped_column(Integer, default=2)
+    equipment_included: Mapped[bool] = mapped_column(Boolean, default=True)
+    service_areas: Mapped[list] = mapped_column(JSON, default=list)
+    contact_phone: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | busy | hidden | removed | deleted
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    area: Mapped[Area] = relationship(lazy="joined")
+    owner: Mapped[User] = relationship(lazy="joined")
+
+class GoodsListing(TimestampMixin, Base):
+    __tablename__ = "goods_listings"
+    __table_args__ = (Index("ix_goods_status_type_area", "status", "type", "area_id"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    type: Mapped[str] = mapped_column(String(20))  # sell | donate
+    category: Mapped[str] = mapped_column(String(30), default="furniture")  # furniture | electronics | appliances | kitchen | books | other
+    condition: Mapped[str] = mapped_column(String(20), default="used")  # new | like_new | used | fair
+    area_id: Mapped[int] = mapped_column(ForeignKey("areas.id"))
+    title: Mapped[str] = mapped_column(String(150))
+    description: Mapped[str] = mapped_column(Text, default="")
+    price: Mapped[int] = mapped_column(Integer, default=0)  # 0 when type == 'donate'
+    # private fields — only shown after unlock
+    pickup_address: Mapped[str] = mapped_column(String(200), default="")
+    contact_phone: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(20), default="active")  # active | sold | donated | expired | hidden | removed | deleted
+    expires_at: Mapped[datetime] = mapped_column(DateTime)
+    deleted_at: Mapped[datetime | None] = mapped_column(DateTime)
+
+    area: Mapped[Area] = relationship(lazy="joined")
+    owner: Mapped[User] = relationship(lazy="joined")
 
 class ListingImage(Base):
     __tablename__ = "listing_images"

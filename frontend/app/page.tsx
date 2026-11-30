@@ -36,9 +36,9 @@ export default function HomePage() {
 
   const services = [
     { href: "/rent", icon: <BuildingIcon size={26} />, color: "bg-teal-100 text-teal-700", key: "rent" },
-    { href: "/coming-soon?s=shifting", icon: <TruckIcon size={26} />, color: "bg-blue-100 text-blue-700", key: "shifting" },
-    { href: "/coming-soon?s=goods", icon: <SofaIcon size={26} />, color: "bg-pink-100 text-pink-700", key: "goods" },
-    { href: "/coming-soon?s=cleaning", icon: <SparkleIcon size={26} />, color: "bg-violet-100 text-violet-700", key: "cleaning" },
+    { href: "/shifting", icon: <TruckIcon size={26} />, color: "bg-blue-100 text-blue-700", key: "shifting" },
+    { href: "/goods", icon: <SofaIcon size={26} />, color: "bg-pink-100 text-pink-700", key: "goods" },
+    { href: "/cleaning", icon: <SparkleIcon size={26} />, color: "bg-violet-100 text-violet-700", key: "cleaning" },
   ];
 
   return (

@@ -19,7 +19,7 @@
     "journeyTitle": "Your moving journey", "j1": "Find a home", "j2": "Book a truck and labour", "j3": "Sell or donate old items", "j4": "Get the new home cleaned", "startRent": "Start looking for a home",
     "svc": {
       "rent": { "title": "House Rent", "desc": "Entire flats and sublets — landlords verified with NID and utility bill" },
-      "shifting": { "title": "Shifting & Truck", "desc": "Post a free request and compare driver prices (coming soon)" },
+      "shifting": { "title": "Shifting & Truck", "desc": "Pickups and covered vans — drivers verified with driving licence and vehicle registration" },
       "goods": { "title": "Buy, Sell & Donate", "desc": "Sell old furniture or give it to someone in need (coming soon)" },
       "cleaning": { "title": "Cleaning", "desc": "Deep clean, kitchen, sofa and water tank (coming soon)" }
     },

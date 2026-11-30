@@ -14,7 +14,7 @@ from app.schemas import ReportIn, ReviewIn, UnlockIn
 from app.services.listings import get_listing, is_open, link_for
 from app.services.notify import notify, notify_admins
 from app.services.refunds import refund_unlock
-from app.services.serializers import images_for, rent_out
+from app.services.serializers import images_for, listing_out
 from app.services.settings_store import get_setting
 from app.services.wallet import spend
 
@@ -47,7 +47,12 @@ async def unlock(data: UnlockIn, request: Request, user: User = Depends(get_veri
     if existing is not None and not existing.refunded:
         raise AppError("already_unlocked", 409)
 
-    cost = int((await get_setting(db, "costs")).get(data.listing_type, 1))
+    costs_cfg = await get_setting(db, "costs")
+    if data.listing_type == "goods":
+        cost = int(costs_cfg.get("donate", 3) if getattr(listing, "type", "sell") == "donate" else costs_cfg.get("sell", 1))
+    else:
+        cost = int(costs_cfg.get(data.listing_type, 1))
+
     room = await _room_for(db, data.listing_type, data.listing_id, listing.owner_id, user.id)
     if existing is None:
         existing = Unlock(user_id=user.id, listing_type=data.listing_type, listing_id=data.listing_id, cost=cost, room_id=room.id)
@@ -64,7 +69,7 @@ async def unlock(data: UnlockIn, request: Request, user: User = Depends(get_veri
         await db.rollback()
         raise AppError("already_unlocked", 409)
     imgs = await images_for(db, data.listing_type, [listing.id])
-    detail = rent_out(listing, imgs[listing.id], show_private=True, lang=pick_lang(request), unlocked=True)
+    detail = listing_out(data.listing_type, listing, imgs[listing.id], show_private=True, lang=pick_lang(request), unlocked=True)
     detail["room_id"] = room.id
     return {"unlock_id": existing.id, "room_id": room.id, "listing": detail}
 
