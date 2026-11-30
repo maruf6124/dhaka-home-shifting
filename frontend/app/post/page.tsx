@@ -10,13 +10,17 @@ import { Alert, Field, Spinner, btn, card, input } from "@/components/ui";
 import { ApiError, api, compressImage } from "@/lib/api";
 import { areaOptions, useAreas } from "@/lib/areas";
 import { useAuth } from "@/lib/auth";
+import LocationPicker from "@/components/LocationPicker";
 
 const AMENITIES = ["lift", "gas", "generator", "parking", "cctv", "guard"] as const;
 
 const empty = {
   type: "entire_flat", area_id: "", title: "", description: "", rent: "", service_charge: "0", advance_months: "2",
   rooms: "2", baths: "1", size_sqft: "", floor: "", tenant_type: "family", amenities: [] as string[], available_from: "",
-  road_no: "", house_no: "", contact_phone: "", images: [] as string[],
+  road_no: "", house_no: "", contact_phone: "",
+  latitude: null as number | null,
+  longitude: null as number | null,
+  images: [] as string[],
 };
 
 function PostInner() {
@@ -46,7 +50,10 @@ function PostInner() {
         service_charge: String(l.service_charge), advance_months: String(l.advance_months), rooms: String(l.rooms),
         baths: String(l.baths), size_sqft: l.size_sqft ? String(l.size_sqft) : "", floor: l.floor !== null ? String(l.floor) : "",
         tenant_type: l.tenant_type, amenities: l.amenities, available_from: l.available_from || "",
-        road_no: l.private?.road_no || "", house_no: l.private?.house_no || "", contact_phone: l.private?.contact_phone || "", images: l.images,
+        road_no: l.private?.road_no || "", house_no: l.private?.house_no || "", contact_phone: l.private?.contact_phone || "",
+        latitude: l.private?.latitude ?? null,
+        longitude: l.private?.longitude ?? null,
+        images: l.images,
       });
       setLoaded(true);
     }).catch((e: ApiError) => setError(e.message));
@@ -215,6 +222,15 @@ function PostInner() {
             <Field label={t("road")}><input required value={form.road_no} onChange={set("road_no")} className={input} /></Field>
             <Field label={t("house")}><input required value={form.house_no} onChange={set("house_no")} className={input} /></Field>
             <Field label={t("phone")}><input required value={form.contact_phone} onChange={set("contact_phone")} className={input} inputMode="tel" /></Field>
+            <div className="sm:col-span-3 border-t border-amber-200/80 pt-3">
+              <LocationPicker
+                initialLat={form.latitude ?? 23.8103}
+                initialLng={form.longitude ?? 90.4125}
+                onLocationSelect={(lat, lng) =>
+                  setForm((f) => ({ ...f, latitude: lat, longitude: lng }))
+                }
+              />
+            </div>
           </section>
 
           <ul className="space-y-1 text-sm text-slate-600">

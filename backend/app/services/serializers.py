@@ -74,5 +74,7 @@ def rent_out(listing: RentListing, images: list[str], show_private: bool, lang: 
             "road_no": listing.road_no,
             "house_no": listing.house_no,
             "contact_phone": listing.contact_phone,
+            "latitude": listing.latitude,
+            "longitude": listing.longitude,
         }
     return data

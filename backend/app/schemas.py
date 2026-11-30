@@ -104,6 +104,8 @@ class RentIn(BaseModel):
     road_no: str = Field(min_length=1, max_length=60)
     house_no: str = Field(min_length=1, max_length=60)
     contact_phone: str
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
     images: list[str] = Field(default=[], max_length=8)
 
     @field_validator("contact_phone")
@@ -128,6 +130,8 @@ class RentUpdateIn(BaseModel):
     road_no: str | None = None
     house_no: str | None = None
     contact_phone: str | None = None
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
     images: list[str] | None = Field(default=None, max_length=8)
 
     @field_validator("contact_phone")

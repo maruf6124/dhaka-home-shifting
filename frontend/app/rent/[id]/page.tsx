@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
+import GoogleMapLinkButton from "@/components/GoogleMapLinkButton";
 import { areaName, type Listing } from "@/components/ListingCard";
 import { BuildingIcon, ChatIcon, CheckIcon, Diamond, FlagIcon, LockIcon } from "@/components/icons";
 import { Alert, Badge, Modal, Spinner, btn, card, input } from "@/components/ui";
@@ -151,10 +152,17 @@ export default function RentDetailPage() {
         <aside className={`${card} order-first flex flex-col gap-4 p-5 shadow-sm lg:order-none lg:sticky lg:top-24 lg:w-96`}>
           <div className="text-3xl font-bold">{money(item.rent, locale)}<span className="text-base font-normal text-slate-600">{tl("perMonth")}</span></div>
           {item.private ? (
-            <div className="flex flex-col gap-1 rounded-xl border border-teal-200 bg-teal-50 p-4">
+            <div className="flex flex-col gap-2 rounded-xl border border-teal-200 bg-teal-50 p-4">
               <span className="text-sm font-semibold text-teal-800">{item.is_owner ? t("yourPrivate") : t("unlocked")}</span>
               <span className="text-[16px] font-semibold">{t("address", { road: item.private.road_no, house: item.private.house_no, area: areaName(item.area, locale) })}</span>
               <a href={`tel:${item.private.contact_phone}`} className="text-[16px] font-semibold text-teal-800">{digits(item.private.contact_phone, locale)}</a>
+              <div className="pt-1">
+                <GoogleMapLinkButton
+                  lat={item.private.latitude}
+                  lng={item.private.longitude}
+                  label={locale === "en" ? "View on Google Maps" : "Google Maps-এ ঠিকানা দেখুন"}
+                />
+              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-1 rounded-xl border-[1.5px] border-dashed border-amber-400 bg-amber-50 p-4">
@@ -169,7 +177,7 @@ export default function RentDetailPage() {
               <Link href={`/post?edit=${item.id}`} className={btn.ghost}>{t("edit")}</Link>
               {item.status === "active" && <button disabled={busy} className={btn.outline} onClick={() => act(() => api(`/rent/${item.id}/status`, { method: "POST", body: { status: "rented" } }), t("markedRented"))}>{t("markRented")}</button>}
               {item.status === "rented" && <button disabled={busy} className={btn.outline} onClick={() => act(() => api(`/rent/${item.id}/status`, { method: "POST", body: { status: "active" } }))}>{t("reactivate")}</button>}
-              {(item.status === "expired" || item.status === "active") && <button disabled={busy} className={btn.ghost} onClick={() => act(() => api(`/rent/${item.id}/renew`, { method: "POST" }), t("renewed"))}>{t("renew")}</button>}
+              {(item.status === "expired" || item.status === "active") && <button disabled={busy} className={btn.ghost} onClick={() => act(() => api(`/rent/${item.id}/renew`, { method: "POST" }), t("renew"))}>{t("renew")}</button>}
               <button disabled={busy} className="min-h-[44px] text-sm font-semibold text-red-700"
                 onClick={() => window.confirm(t("deleteConfirm")) && act(async () => { await api(`/rent/${item.id}`, { method: "DELETE" }); router.push("/dashboard"); })}>
                 {t("delete")}

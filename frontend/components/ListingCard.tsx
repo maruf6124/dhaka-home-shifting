@@ -29,7 +29,13 @@ export type Listing = {
   unlocked: boolean;
   is_owner: boolean;
   room_id?: number | null;
-  private: { road_no: string; house_no: string; contact_phone: string } | null;
+  private: {
+    road_no: string;
+    house_no: string;
+    contact_phone: string;
+    latitude?: number | null;
+    longitude?: number | null;
+  } | null;
   stats?: { unlocks: number; open_reports: number };
 };
 

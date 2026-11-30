@@ -136,7 +136,6 @@ async def create_rent(data: RentIn, user: User = Depends(get_verified_user), db:
     return {"id": listing.id}
 
 
-@router.patch("/{listing_id}")
 async def update_rent(listing_id: int, data: RentUpdateIn, user: User = Depends(get_verified_user), db: AsyncSession = Depends(get_db)):
     listing = await _get(db, listing_id)
     if listing.owner_id != user.id:
@@ -148,7 +147,7 @@ async def update_rent(listing_id: int, data: RentUpdateIn, user: User = Depends(
         if field in changes and changes[field] is not None:
             changes[field] = clean_public_text(changes[field])
     for key, value in changes.items():
-        if value is not None or key in ("size_sqft", "floor", "available_from"):
+        if value is not None or key in ("size_sqft", "floor", "available_from", "latitude", "longitude"):
             setattr(listing, key, value)
     if data.images is not None:
         await _set_images(db, listing.id, data.images)
