@@ -46,7 +46,7 @@ export default function ShiftingDetailPage() {
       load();
       reload();
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : isEn ? "Something went wrong" : "সমস্যা হয়েছে");
+      setError(e instanceof ApiError ? e.message : isEn ? "Something went wrong" : "সমস্যা হয়েছে");
     } finally {
       setBusy(false);
     }
@@ -61,20 +61,33 @@ export default function ShiftingDetailPage() {
   }
   if (!item) return <Spinner />;
 
+  const resolvedArea = item.area
+    ? {
+        id: item.area.id,
+        name:
+          (item.area as { name?: string }).name ??
+          item.area.name_en ??
+          item.area.name_bn ??
+          "",
+        name_en: item.area.name_en,
+        name_bn: item.area.name_bn,
+      }
+    : null;
+
   const unlockCost = 1;
 
   const unlock = () =>
     act(async () => {
       await api("/unlocks", { method: "POST", body: { listing_type: "shifting", listing_id: item.id } });
       setConfirm(false);
-    }, isEn ? "Driver contact & chat unlocked!" : "ড্রাইভারের ফোন নম্বর ও চ্যাট আনলক হয়েছে!");
+    }, isEn ? "Driver contact & chat unlocked!" : "ড্রাইভারের ফোন নম্বর ও চ্যাট আনলক হয়েছে!");
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-5 px-4 py-6">
       <nav className="text-sm text-slate-500">
         <Link href="/" className="text-teal-700">{isEn ? "Home" : "হোম"}</Link> /{" "}
         <Link href="/shifting" className="text-teal-700">{isEn ? "Shifting & Truck" : "শিফটিং ও ট্রাক"}</Link> /{" "}
-        {areaName(item.area, locale)}
+        {resolvedArea && areaName(resolvedArea, locale)}
       </nav>
 
       {flash && <Alert kind="ok">{flash}</Alert>}
@@ -118,7 +131,8 @@ export default function ShiftingDetailPage() {
         </div>
         <h1 className="text-2xl font-bold sm:text-3xl">{item.title}</h1>
         <p className="text-[15px] text-slate-600">
-          {areaName(item.area, locale)} · {timeAgo(item.created_at, locale)}
+          {resolvedArea && `${areaName(resolvedArea, locale)} · `}
+          {timeAgo(item.created_at, locale)}
         </p>
       </div>
 
@@ -127,7 +141,7 @@ export default function ShiftingDetailPage() {
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <div className={`${card} p-3`}>
               <div className="text-lg font-bold">{vehicleLabel(item.vehicle_type, locale)}</div>
-              <div className="text-sm text-slate-600">{isEn ? "Vehicle Type" : "গাড়ির ধরন"}</div>
+              <div className="text-sm text-slate-600">{isEn ? "Vehicle Type" : "গাড়ির ধরন"}</div>
             </div>
             <div className={`${card} p-3`}>
               <div className="text-lg font-bold">
@@ -186,7 +200,7 @@ export default function ShiftingDetailPage() {
                 onClick={() =>
                   act(
                     () => api("/reviews", { method: "POST", body: { listing_type: "shifting", listing_id: item.id, rating } }),
-                    isEn ? "Thanks for your rating!" : "রেটিং দেওয়ার জন্য ধন্যবাদ!"
+                    isEn ? "Thanks for your rating!" : "রেটিং দেওয়ার জন্য ধন্যবাদ!"
                   )
                 }
               >
@@ -200,7 +214,7 @@ export default function ShiftingDetailPage() {
           <div className="text-3xl font-bold">
             {money(item.base_fare, locale)}
             <span className="ml-1.5 text-base font-normal text-slate-600">
-              {isEn ? "starting fare" : "শুরু ভাড়া"}
+              {isEn ? "starting fare" : "শুরু ভাড়া"}
             </span>
           </div>
 
@@ -209,7 +223,7 @@ export default function ShiftingDetailPage() {
               <span className="text-sm font-semibold text-teal-800">
                 {item.is_owner
                   ? isEn ? "Your Contact Number" : "আপনার ফোন নম্বর"
-                  : isEn ? "Driver Contact Unlocked" : "ড্রাইভারের নম্বর আনলক হয়েছে"}
+                  : isEn ? "Driver Contact Unlocked" : "ড্রাইভারের নম্বর আনলক হয়েছে"}
               </span>
               <a href={`tel:${item.private.contact_phone}`} className="text-lg font-bold text-teal-900">
                 {digits(item.private.contact_phone, locale)}
@@ -267,7 +281,7 @@ export default function ShiftingDetailPage() {
               onClick={() => (user ? setConfirm(true) : router.push(`/login?next=/shifting/${item.id}`))}
             >
               <Diamond size={18} />
-              {isEn ? `Unlock Contact (${digits(unlockCost, locale)} Diamond)` : `নম্বর আনলক করুন (${digits(unlockCost, locale)} ডায়মন্ড)`}
+              {isEn ? `Unlock Contact (${digits(unlockCost, locale)} Diamond)` : `নম্বর আনলক করুন (${digits(unlockCost, locale)} ডায়মন্ড)`}
             </button>
           ) : null}
 
@@ -286,18 +300,18 @@ export default function ShiftingDetailPage() {
       <Modal
         open={confirm}
         onClose={() => setConfirm(false)}
-        title={isEn ? `Spend ${digits(unlockCost, locale)} Diamond?` : `${digits(unlockCost, locale)} ডায়মন্ড খরচ করবেন?`}
+        title={isEn ? `Spend ${digits(unlockCost, locale)} Diamond?` : `${digits(unlockCost, locale)} ডায়মন্ড খরচ করবেন?`}
         label={isEn ? "Close" : "বন্ধ করুন"}
       >
         <div className="flex flex-col gap-4">
           <p className="text-[15px] text-slate-700">
             {isEn
               ? `Balance: ${digits(user?.balance ?? 0, locale)} → ${digits((user?.balance ?? 0) - unlockCost, locale)} Diamonds`
-              : `ব্যালেন্স: ${digits(user?.balance ?? 0, locale)} → ${digits((user?.balance ?? 0) - unlockCost, locale)} ডায়মন্ড`}
+              : `ব্যালেন্স: ${digits(user?.balance ?? 0, locale)} → ${digits((user?.balance ?? 0) - unlockCost, locale)} ডায়মন্ড`}
           </p>
           {(user?.balance ?? 0) < unlockCost ? (
             <Link href="/wallet" className={btn.primary}>
-              {isEn ? "Buy Diamonds" : "ডায়মন্ড কিনুন"}
+              {isEn ? "Buy Diamonds" : "ডায়মন্ড কিনুন"}
             </Link>
           ) : (
             <div className="grid grid-cols-[1fr_2fr] gap-2">
@@ -340,7 +354,7 @@ export default function ShiftingDetailPage() {
               act(async () => {
                 await api("/reports", { method: "POST", body: { listing_type: "shifting", listing_id: item.id, reason, note: note || null } });
                 setReportOpen(false);
-              }, isEn ? "Report submitted" : "রিপোর্ট পাঠানো হয়েছে")
+              }, isEn ? "Report submitted" : "রিপোর্ট পাঠানো হয়েছে")
             }
           >
             {isEn ? "Send Report" : "রিপোর্ট পাঠান"}

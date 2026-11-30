@@ -61,6 +61,19 @@ export default function CleaningDetailPage() {
   }
   if (!item) return <Spinner />;
 
+  const resolvedArea = item.area
+    ? {
+        id: item.area.id,
+        name:
+          (item.area as { name?: string }).name ??
+          item.area.name_en ??
+          item.area.name_bn ??
+          "",
+        name_en: item.area.name_en,
+        name_bn: item.area.name_bn,
+      }
+    : null;
+
   const unlockCost = 1;
 
   const unlock = () =>
@@ -74,7 +87,7 @@ export default function CleaningDetailPage() {
       <nav className="text-sm text-slate-500">
         <Link href="/" className="text-teal-700">{isEn ? "Home" : "হোম"}</Link> /{" "}
         <Link href="/cleaning" className="text-teal-700">{isEn ? "Cleaning Service" : "ক্লিনিং সার্ভিস"}</Link> /{" "}
-        {areaName(item.area, locale)}
+        {resolvedArea && areaName(resolvedArea, locale)}
       </nav>
 
       {flash && <Alert kind="ok">{flash}</Alert>}
@@ -118,7 +131,8 @@ export default function CleaningDetailPage() {
         </div>
         <h1 className="text-2xl font-bold sm:text-3xl">{item.title}</h1>
         <p className="text-[15px] text-slate-600">
-          {areaName(item.area, locale)} · {timeAgo(item.created_at, locale)}
+          {resolvedArea && `${areaName(resolvedArea, locale)} · `}
+          {timeAgo(item.created_at, locale)}
         </p>
       </div>
 
