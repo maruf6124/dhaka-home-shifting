@@ -136,6 +136,7 @@ async def create_rent(data: RentIn, user: User = Depends(get_verified_user), db:
     return {"id": listing.id}
 
 
+@router.patch("/{listing_id}")
 async def update_rent(listing_id: int, data: RentUpdateIn, user: User = Depends(get_verified_user), db: AsyncSession = Depends(get_db)):
     listing = await _get(db, listing_id)
     if listing.owner_id != user.id:
@@ -153,7 +154,6 @@ async def update_rent(listing_id: int, data: RentUpdateIn, user: User = Depends(
         await _set_images(db, listing.id, data.images)
     await db.commit()
     return {"status": "ok"}
-
 
 
 @router.post("/{listing_id}/status")
