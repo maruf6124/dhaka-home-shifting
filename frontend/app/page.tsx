@@ -35,10 +35,38 @@ export default function HomePage() {
   };
 
   const services = [
-    { href: "/rent", icon: <BuildingIcon size={26} />, color: "bg-teal-100 text-teal-700", key: "rent" },
-    { href: "/shifting", icon: <TruckIcon size={26} />, color: "bg-blue-100 text-blue-700", key: "shifting" },
-    { href: "/goods", icon: <SofaIcon size={26} />, color: "bg-pink-100 text-pink-700", key: "goods" },
-    { href: "/cleaning", icon: <SparkleIcon size={26} />, color: "bg-violet-100 text-violet-700", key: "cleaning" },
+    {
+      href: "/rent",
+      icon: <BuildingIcon size={24} />,
+      color: "bg-teal-50 text-teal-700 ring-1 ring-teal-200/80",
+      hoverBorder: "hover:border-teal-500/70",
+      topAccent: "group-hover:bg-teal-500",
+      key: "rent",
+    },
+    {
+      href: "/shifting",
+      icon: <TruckIcon size={24} />,
+      color: "bg-blue-50 text-blue-700 ring-1 ring-blue-200/80",
+      hoverBorder: "hover:border-blue-500/70",
+      topAccent: "group-hover:bg-blue-500",
+      key: "shifting",
+    },
+    {
+      href: "/goods",
+      icon: <SofaIcon size={24} />,
+      color: "bg-rose-50 text-rose-700 ring-1 ring-rose-200/80",
+      hoverBorder: "hover:border-rose-500/70",
+      topAccent: "group-hover:bg-rose-500",
+      key: "goods",
+    },
+    {
+      href: "/cleaning",
+      icon: <SparkleIcon size={24} />,
+      color: "bg-violet-50 text-violet-700 ring-1 ring-violet-200/80",
+      hoverBorder: "hover:border-violet-500/70",
+      topAccent: "group-hover:bg-violet-500",
+      key: "cleaning",
+    },
   ];
 
   return (
@@ -88,12 +116,29 @@ export default function HomePage() {
         </aside>
       </section>
 
-      <section className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-4 pb-8 lg:grid-cols-4">
+      <section className="mx-auto grid max-w-6xl grid-cols-1 gap-4 px-4 pb-10 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s) => (
-          <Link key={s.key} href={s.href} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-5 hover:border-teal-600">
-            <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${s.color}`}>{s.icon}</span>
-            <span className="text-lg font-bold">{t(`svc.${s.key}.title`)}</span>
-            <span className="text-sm leading-relaxed text-slate-600">{t(`svc.${s.key}.desc`)}</span>
+          <Link
+            key={s.key}
+            href={s.href}
+            className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all duration-200 hover:-translate-y-1 hover:shadow-md ${s.hoverBorder}`}
+          >
+            <span className={`absolute inset-x-0 top-0 h-1 bg-transparent transition-colors duration-200 ${s.topAccent}`} />
+            <div>
+              <span className={`mb-4 flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${s.color}`}>
+                {s.icon}
+              </span>
+              <h3 className="text-lg font-bold tracking-tight text-slate-900 transition-colors group-hover:text-teal-700">
+                {t(`svc.${s.key}.title`)}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                {t(`svc.${s.key}.desc`)}
+              </p>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3 text-xs font-semibold text-slate-600 transition-colors group-hover:text-slate-900">
+              <span>{locale === "bn" ? "বিস্তারিত দেখুন" : "Explore"}</span>
+              <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+            </div>
           </Link>
         ))}
       </section>

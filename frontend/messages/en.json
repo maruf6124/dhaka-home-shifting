@@ -20,8 +20,8 @@
     "svc": {
       "rent": { "title": "House Rent", "desc": "Entire flats and sublets — landlords verified with NID and utility bill" },
       "shifting": { "title": "Shifting & Truck", "desc": "Pickups and covered vans — drivers verified with driving licence and vehicle registration" },
-      "goods": { "title": "Buy, Sell & Donate", "desc": "Sell old furniture or give it to someone in need (coming soon)" },
-      "cleaning": { "title": "Cleaning", "desc": "Deep clean, kitchen, sofa and water tank (coming soon)" }
+      "goods": { "title": "Buy, Sell & Donate", "desc": "Buy or sell pre-loved furniture, electronics, and essentials — or donate to someone in need" },
+      "cleaning": { "title": "Cleaning", "desc": "Deep clean, kitchen, sofa, and water tank services by trained teams" }
     },
     "latest": "Newly posted homes", "seeAll": "See all →", "howTitle": "How it works",
     "h1": { "title": "Browse for free", "desc": "Photos, rent, rooms and area cost nothing to see." },
