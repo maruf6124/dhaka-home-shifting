@@ -10,12 +10,15 @@ from slowapi.errors import RateLimitExceeded
 from app.core.config import get_settings
 from app.core.errors import AppError, app_error_handler, message, pick_lang
 from app.core.ratelimit import limiter
-from app.routers import account, admin, auth, chat, cleaning, goods, internal, rent, shifting, trust, wallet
+from app.routers import account, admin, ai, auth, chat, cleaning, goods, internal, rent, shifting, trust, wallet
 
 settings = get_settings()
 
-app = FastAPI(title=settings.app_name, version="0.1.0",
-              docs_url="/docs" if settings.environment != "production" else None)
+app = FastAPI(
+    title=settings.app_name,
+    version="0.1.0",
+    docs_url="/docs" if settings.environment != "production" else None,
+)
 app.state.limiter = limiter
 
 app.add_middleware(
@@ -42,17 +45,23 @@ app.add_exception_handler(AppError, app_error_handler)
 @app.exception_handler(RateLimitExceeded)
 async def rate_limited(request: Request, exc: RateLimitExceeded):
     lang = pick_lang(request)
-    return JSONResponse(status_code=429, content={"detail": {"code": "rate_limited", "message": message("rate_limited", lang)}})
+    return JSONResponse(
+        status_code=429,
+        content={"detail": {"code": "rate_limited", "message": message("rate_limited", lang)}},
+    )
 
 
 @app.exception_handler(RequestValidationError)
 async def validation_error(request: Request, exc: RequestValidationError):
     lang = pick_lang(request)
     fields = [".".join(str(p) for p in e["loc"] if p != "body") for e in exc.errors()]
-    return JSONResponse(status_code=422, content={"detail": {"code": "invalid", "message": message("invalid", lang), "fields": fields}})
+    return JSONResponse(
+        status_code=422,
+        content={"detail": {"code": "invalid", "message": message("invalid", lang), "fields": fields}},
+    )
 
 
-for module in (auth, account, rent, shifting, cleaning, goods, trust, wallet, chat, admin, internal):
+for module in (auth, account, rent, shifting, cleaning, goods, trust, wallet, chat, admin, internal, ai):
     app.include_router(module.router)
 
 # Public listing photos in local-storage mode (development only).

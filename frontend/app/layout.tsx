@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
+import AiChatbot from "@/components/AiChatbot";
 import Header from "@/components/Header";
 import { AuthProvider } from "@/lib/auth";
 import "./globals.css";
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <AuthProvider>
             <Header />
             <main className="pb-24 lg:pb-10">{children}</main>
+            <AiChatbot />
           </AuthProvider>
         </NextIntlClientProvider>
       </body>
